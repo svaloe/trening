@@ -21,6 +21,9 @@ const OV = {
   balanse: { n: 'Balanse på ett bein', sted: 'Matte, ved en vegg', m: 'Kontroll rundt kne og ankel', tid: 1, side: 1, g: ['Stå nær en vegg, så du kan støtte deg.', 'Løft det ene beinet, og bøy litt i kneet du står på.', 'Hold kneet rett over tærne.', 'Hold tiden ut, og bytt bein.'], f: ['Kneet skal ikke falle innover.', 'For lett? Se til siden, eller stå på en sammenrullet matte.'] },
   tahev: { n: 'Tåhev i apparatet', sted: 'Multigym, fotplata', m: 'Leggene', pl: 3, g: ['Stå på fotplata med putene på skuldrene og føttene i hoftebredde.', 'Hold knærne nesten strake, men ikke låst.', 'Løft hælene så høyt du klarer.', 'Hold ett sekund øverst, og senk på 2–3 sekunder.'], f: ['Ikke hopp opp. Rolig tempo gir mest til leggene.', 'Ta de siste repetisjonene helt opp, også når det svir.'] },
   romaskin: { n: 'Romaskin', sted: 'Sur-Plus R200', m: 'Kondisjon og hele kroppen', kond: 1, g: ['Spenn fast føttene, og ta tak i håndtaket med strake armer.', 'Skyv fra med beina først.', 'Len deg litt bakover, og trekk håndtaket mot magen.', 'Tilbake: armene fram, så overkroppen, og til slutt bøyer du knærne.'], f: ['Hold ryggen rett. Kraften kommer fra beina.', 'Bruk nivå 2–3 til oppvarming, 4 i jevnt tempo og 4–6 i intervaller.', '20–24 tak i minuttet i jevnt tempo, 24–28 i intervaller.'] },
+  knipligg: { n: 'Bekkenbunn, liggende', sted: 'Seng eller matte', m: 'Musklene i bunnen av bekkenet', tid: 1, bb: 1, g: ['Ligg på ryggen med bøyde knær og føttene i underlaget.', 'Knip rundt endetarmen, som når du holder igjen luft. Trekk så opp og fram, som når du stopper en vannlating.', 'Hold mens klokka går. Pust rolig hele tiden.', 'Slipp helt av i pausen. Det er like viktig som selve knipet.'], f: ['Mage, lår og sete skal være avslappet. Kjenn etter med en hånd på magen.', 'Kjennes det riktig, løfter alt seg litt opp og innover foran.', 'Ikke øv mens du later vannet.'] },
+  knipsitt: { n: 'Bekkenbunn, sittende', sted: 'Stol', m: 'Musklene i bunnen av bekkenet', tid: 1, bb: 1, g: ['Sitt rett på en fast stol med føttene i gulvet og litt avstand mellom knærne.', 'Knip rundt endetarmen, som når du holder igjen luft. Trekk så opp og fram, som når du stopper en vannlating.', 'Hold mens klokka går. Pust rolig hele tiden.', 'Slipp helt av i pausen. Det er like viktig som selve knipet.'], f: ['Mage, lår og sete skal være avslappet. Kjenn etter med en hånd på magen.', 'Kjennes det riktig, løfter alt seg litt opp og innover foran.', 'Ikke øv mens du later vannet.'] },
+  knipsta: { n: 'Bekkenbunn, stående', sted: 'Hvor som helst', m: 'Musklene i bunnen av bekkenet', tid: 1, bb: 1, g: ['Stå med føttene i hoftebredde og lett bøy i knærne.', 'Knip rundt endetarmen, som når du holder igjen luft. Trekk så opp og fram, som når du stopper en vannlating.', 'Hold mens klokka går. Pust rolig hele tiden.', 'Slipp helt av i pausen. Det er like viktig som selve knipet.'], f: ['Mage, lår og sete skal være avslappet. Kjenn etter med en hånd på magen.', 'Kjennes det riktig, løfter alt seg litt opp og innover foran.', 'Ikke øv mens du later vannet.'] },
   gatur: { n: 'Rask gåtur', sted: 'Ute', m: 'Kondisjon, lår og legger', kond: 1, g: ['Gå rolig de første og siste 5 minuttene.', 'Gå så fort at du puster tydelig mer enn vanlig.', 'Du skal fortsatt kunne snakke i korte setninger.', 'Bruk armene aktivt, og velg gjerne en rute med bakker.'], f: ['Bruk refleks og hodelykt når det er mørkt.', 'Bruk brodder når det er glatt.'] }
 };
 const HOVED = ['bryst', 'roing', 'nedtrekk'], ARMER = ['biceps', 'triceps'], BEIN = ['kneboy', 'stolkneboy', 'stegopp', 'sidebein', 'haelbro'];
@@ -32,8 +35,10 @@ const FASER = [[1, 3, 'Rolig start', 'Én styrkeøkt, én roøkt og én gåtur. 
 const LETT = [8, 12, 16, 20];
 const fase = w => w <= 3 ? 0 : w <= 8 ? 1 : w <= 16 ? 2 : 3;
 const GA = [35, 40, 45, 50, 50, 55, 60, 45, 60, 60, 65, 50, 65, 70, 75, 55, 75, 75, 80, 60, 80, 85, 90, 90];
-const NAVN = { S: 'Styrkeøkt', R: 'Roøkt', G: 'Rask gåtur', A: 'Økt A', B: 'Økt B' };
-const FIGUR = { S: 'bryst', R: 'romaskin', G: 'gatur', A: 'biceps', B: 'nedtrekk' };
+const NAVN = { S: 'Styrkeøkt', R: 'Roøkt', G: 'Rask gåtur', A: 'Økt A', B: 'Økt B', K: 'Ekstra kondisjon', P: 'Bekkenbunn' };
+const FIGUR = { S: 'bryst', R: 'romaskin', G: 'gatur', A: 'biceps', B: 'nedtrekk', K: 'romaskin', P: 'knipligg' };
+// Bekkenbunn: liggende først, så sittende, så stående. [sekunder knip, sekunder hvile, antall] per fase.
+const KNIP = ['knipligg', 'knipsitt', 'knipsta', 'knipsta'], KNIPTID = [[5, 10, 8], [6, 10, 10], [8, 10, 10], [10, 10, 10]];
 const okter = w => w <= 3 ? ['S', 'R', 'G'] : ['A', 'B', 'G'];
 
 function dose(id, w) {
@@ -67,6 +72,13 @@ function lagSteg(key, w, kort, bytte = {}) {
   const b = id => bytte[id] || id, ut = [];
   if (key === 'G') return [{ t: 'tid', ex: 'gatur', del: [{ n: 'Gåtur', sek: GA[w - 1] * 60, hardt: 1 }], spor: 'km', info: gaTekst(w) }];
   if (key === 'R') return [{ t: 'tid', ex: 'romaskin', del: rodel('R', w), spor: 'm' }];
+  if (key === 'K') { const ga = bytte.K === 'gatur', min = LETT.includes(w) ? 15 : [15, 20, 25, 35][fase(w)]; return [{ t: 'tid', ex: ga ? 'gatur' : 'romaskin', del: [{ n: 'Rolig oppvarming', sek: 300 }, { n: ga ? 'Raskt tempo' : 'Jevnt tempo, nivå 4', sek: min * 60, hardt: 1 }, { n: 'Rolig avslutning', sek: 180 }], spor: ga ? 'km' : 'm' }]; }
+  if (key === 'P') {
+    const f = fase(w), [knip, hvil, n] = KNIPTID[f], del = [{ n: 'Finn stillingen, og pust rolig', sek: 15 }];
+    for (let i = 1; i <= n; i++) del.push({ n: `Knip ${i} av ${n}`, sek: knip, hardt: 1 }, { n: 'Slipp helt av', sek: hvil });
+    del.push({ n: 'Korte knip: knip og slipp i rolig takt', sek: 40, hardt: 1 }, { n: 'Slipp av, og pust ned i magen', sek: 20 });
+    return [{ t: 'tid', ex: KNIP[f], del }];
+  }
   ut.push({ t: 'tid', ex: 'romaskin', opp: 1, del: [{ n: 'Rolig oppvarming, nivå 2–3', sek: 300 }] });
   const grupper = key === 'S' ? [['stolkneboy', 'bryst'], ['nedtrekk', 'hoftehev'], ['roing', 'tahev'], ['biceps', 'triceps'], ['planke', 'balanse']]
     : key === 'A' ? [['kneboy', 'bryst'], ['roing', 'hoftehev'], ['biceps', 'triceps'], ['tahev', 'planke', 'balanse']]
@@ -83,3 +95,7 @@ function varighet(key, w, kort) {
   let s = 0; for (const x of lagSteg(key, w, kort)) s += x.t === 'tid' ? x.del.reduce((a, d) => a + d.sek, 0) : 55 + x.pause * .9;
   return Math.round(s / 300) * 5;
 }
+
+// Minutter kondisjon en økt gir. Styrkeøktene teller bare med tida på romaskina.
+const kondMin = (key, w) => key === 'P' ? 0 : Math.round(lagSteg(key, w).filter(s => OV[s.ex].kond).reduce((a, s) => a + s.del.reduce((b, d) => b + d.sek, 0), 0) / 60);
+const kondPlan = w => [...okter(w), ...(w > 3 ? ['K'] : [])].reduce((a, k) => a + kondMin(k, w), 0);

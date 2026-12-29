@@ -20,7 +20,7 @@
 
   // ---------- Lagring: bare på denne telefonen ----------
   const STD = { start: '2027-01-04', bytte: {}, lyd: true };
-  let D = les('data', { log: {}, maal: {}, innst: {} });
+  let D = les('data', { log: {}, maal: {}, innst: {} }); D.bb ||= {}; // bb: antall bekkenbunnsøkter per dato
   const innst = () => ({ ...STD, ...(D.innst.plan || {}) });
   function lagre(kol, id, obj) {
     if (obj) D[kol][id] = obj; else delete D[kol][id];
@@ -81,25 +81,37 @@
     ${nk ? `<section class="neste">${Fig.svg(FIGUR[nk], 0, 'lev')}<div class="stabel" style="margin:0"><div><h2>Neste: ${NAVN[nk]}</h2><p class="dus">${innhold(nk, p)} Omtrent ${varighet(nk, p)} minutter.</p></div>
       ${før || framtid ? kn(`se:${nk}:${w}`, 'Se hva økta inneholder') : kn(`start:${nk}:${w}`, 'Start økta')}</div></section>` : `<section class="neste">${Fig.svg('gatur', 0, 'lev')}<div><h2>Alle tre øktene er gjort</h2><p>Bra jobba. Nå trenger kroppen hvile, og det er da den blir sterkere.</p></div></section>`}
     <section><h2>Øktene denne uka</h2>${ks.map(k => { const g = gjort(w, k); return `<button class="okt" data-do="${g ? 'logg:' + g.id : `se:${k}:${w}`}">${Fig.svg(FIGUR[k])}<span><b>${NAVN[k]}</b><span class="dus">${g ? 'Gjort ' + fin(g.dato) : 'Ca. ' + varighet(k, p) + ' min'}</span></span>${hake(g)}</button>`; }).join('')}</section>
+    ${framtid ? '' : bekken(p)}${ekstra(w, p)}
     ${trengerMål ? `<div class="varsel stabel" style="margin:0"><h3>${siste ? 'Tid for månedens måling' : 'Ta startmålingene'}</h3><p>${siste ? 'Forrige var ' + fin(siste, { day: 'numeric', month: 'long' }) + '.' : 'Da ser du framgangen måned for måned.'}</p>${kn('tab:maal', 'Gå til målinger', 'lys')}</div>` : ''}
     <p class="dus" id="status">${statusTekst()}</p></div>`;
   }
-  const innhold = (k, p) => k === 'G' ? gaTekst(p) : k === 'R' ? 'Romaskin med rolige pauser mellom dragene.' : k === 'S' ? 'Hele kroppen, med rolig start for knærne og egne runder for armer og legger.' : k === 'A' ? 'Bein, bryst og rygg, tunge armer og legger, og jevn roing til slutt.' : 'Rygg, bryst og hofter, tunge armer og legger, og intervaller på romaskina til slutt.';
+  const bekken = p => {
+    const n = D.bb[idag()] || 0, m = mandag(idag()), uke = [0, 1, 2, 3, 4, 5, 6].map(i => pluss(m, i)), dg = uke.filter(d => D.bb[d]).length;
+    return `<section class="neste">${Fig.svg(KNIP[fase(p)], 0, 'lev')}<div class="stabel" style="margin:0"><div><h2>Bekkenbunn: ${n} av 2 i dag</h2><p class="dus">${n > 1 ? 'Ferdig for i dag. Musklene trenger hvile også.' : 'Omtrent fire minutter, gjerne morgen og kveld. Pip og vibrasjon sier når du skal knipe og slippe.'}</p></div>
+      <div class="prikker" style="grid-template-columns:repeat(7,24px);gap:8px" role="img" aria-label="${dg} av 7 dager denne uka">${uke.map(d => `<i class="${D.bb[d] ? 'ja' : ''} ${d === idag() ? 'na' : ''}"></i>`).join('')}</div>
+      ${n > 1 ? '' : kn(`start:P:${p}`, 'Start bekkenbunn')}<button class="lenke" data-do="ov:${KNIP[fase(p)]}">Slik gjør du det</button></div></section>`;
+  };
+  const kondUke = w => logger().filter(l => l.uke === w && l.dato >= ukeMan(w)).reduce((a, l) => a + ('RGK'.includes(l.key) ? Number(l.min) || 0 : Math.min(kondMin(l.key, pw(w)), Number(l.min) || 0)), 0);
+  const ekstra = (w, p) => {
+    const g = gjort(w, 'K'), sum = kondUke(w), mål = kondPlan(p);
+    return `<section><h2>Kondisjon: ${sum} av ${mål} minutter</h2><div class="frem" style="margin:10px 0 6px"><i style="width:${Math.min(100, sum / mål * 100)}%"></i></div>${p > 3 ? `<button class="okt" data-do="${g ? 'logg:' + g.id : `se:K:${w}`}">${Fig.svg(innst().bytte.K || 'romaskin')}<span><b>${NAVN.K}</b><span class="dus">${g ? 'Gjort ' + fin(g.dato) : `Ca. ${varighet('K', p)} min på en ledig dag`}</span></span>${hake(g)}</button>` : '<p class="dus">Fra uke 4 kommer en fjerde, rolig kondisjonsøkt.</p>'}</section>`;
+  };
+  const innhold = (k, p) => k === 'K' ? 'Jevn kondisjon for hjerte og blodårer. Du skal puste tydelig, men kunne snakke i korte setninger.' : k === 'G' ? gaTekst(p) : k === 'R' ? 'Romaskin med rolige pauser mellom dragene.' : k === 'S' ? 'Hele kroppen, med rolig start for knærne og egne runder for armer og legger.' : k === 'A' ? 'Bein, bryst og rygg, tunge armer og legger, og jevn roing til slutt.' : 'Rygg, bryst og hofter, tunge armer og legger, og intervaller på romaskina til slutt.';
 
   function seØkt() {
-    const { k, w } = detalj, p = pw(w), st = lagSteg(k, p, false, byttNå()), ex = [...new Set(st.map(s => s.ex))].filter(x => k === 'R' || k === 'G' || x !== 'romaskin');
+    const { k, w } = detalj, p = pw(w), st = lagSteg(k, p, false, byttNå()), ex = [...new Set(st.map(s => s.ex))].filter(x => 'RGK'.includes(k) || x !== 'romaskin');
     const kan = w <= Math.max(1, ukeNå()), siste = st[st.length - 1];
     const deler = s => { const h = s.del.filter(d => d.hardt); return `${h.length > 1 ? h.length + ' × ' : ''}${h[0].sek / 60} minutter ${s.ex === 'gatur' ? 'raskt' : k === 'B' ? 'raskt' : 'jevnt'}`; };
     return `<div class="topp"><button class="lenke" style="color:#fff" data-do="tilbake">Tilbake</button><h1>${NAVN[k]}</h1><p>Uke ${w}. Omtrent ${varighet(k, p)} minutter.</p></div><div class="stabel">
       <p>${innhold(k, p)}</p>
-      ${kan ? kn(`start:${k}:${w}`, 'Start økta') + (k === 'A' || k === 'B' ? kn(`kort:${k}:${w}`, `Kort versjon, ca. ${varighet(k, p, true)} minutter`, 'lys') : '') + kn(`manuell:${k}:${w}`, 'Jeg har alt gjort den', 'lys') : '<p class="varsel">Denne økta kommer senere i planen.</p>'}
+      ${kan ? kn(`start:${k}:${w}`, 'Start økta') + (k === 'A' || k === 'B' ? kn(`kort:${k}:${w}`, `Kort versjon, ca. ${varighet(k, p, true)} minutter`, 'lys') : '') + kn(`manuell:${k}:${w}`, 'Jeg har alt gjort den', 'lys') + (k === 'K' ? `<button class="lenke" data-do="byttk">${innst().bytte.K ? 'Bruk romaskina i stedet' : 'Gå tur i stedet'}</button>` : '') : '<p class="varsel">Denne økta kommer senere i planen.</p>'}
       <section><h2>Dette skal du gjøre</h2>${st[0].opp ? `<div class="linje"><b>Oppvarming</b><br>5 minutter rolig på romaskina</div>` : ''}
       ${ex.map(x => `<button class="okt" data-do="ov:${x}">${Fig.svg(x)}<span><b>${OV[x].n}</b><span class="dus">${OV[x].kond ? deler(siste) : doseTekst(x, p)}</span></span><span></span></button>`).join('')}
       ${k === 'A' || k === 'B' ? `<div class="linje"><b>Avslutning på romaskina</b><br>${deler(siste)}</div>` : ''}</section></div>`;
   }
 
   function ovelser() {
-    const g = [['Multigymmet', x => /^Multigym/.test(OV[x].sted)], ['Matte og benk', x => /^(Matte|Stødig)/.test(OV[x].sted)], ['Kondisjon', x => OV[x].kond]];
+    const g = [['Multigymmet', x => /^Multigym/.test(OV[x].sted)], ['Matte og benk', x => /^(Matte|Stødig)/.test(OV[x].sted)], ['Kondisjon', x => OV[x].kond], ['Bekkenbunn', x => OV[x].bb]];
     return `<div class="topp"><h1>Øvelser</h1><p>Trykk på en øvelse for å se bevegelsen. Oransje viser hvor det skal ta mest.</p></div><div class="stabel">${g.map(([t, f]) => `<section><h2>${t}</h2>${Object.keys(OV).filter(f).map(x => `<button class="okt" data-do="ov:${x}">${Fig.svg(x)}<span><b>${OV[x].n}</b><span class="dus">${OV[x].m}</span></span><span></span></button>`).join('')}</section>`).join('')}</div>`;
   }
   const beskriv = x => `<ol>${OV[x].g.map(s => `<li>${s}</li>`).join('')}</ol><h3>Pass på</h3><ul>${OV[x].f.map(s => `<li>${s}</li>`).join('')}</ul>${OV[x].kond || OV[x].tid ? '' : '<p>Pust ut når du løfter eller presser, og inn på vei tilbake.</p>'}`;
@@ -113,9 +125,10 @@
   function logg() {
     const L = logger(), nå = ukeNå(), min = L.reduce((a, l) => a + (l.min || 0), 0), km = L.reduce((a, l) => a + (l.km || 0), 0);
     let pr = ''; for (let r = 0; r < 3; r++) for (let w = 1; w <= 24; w++) pr += `<i class="${gjort(w, okter(w)[r]) ? 'ja' : ''} ${w === nå ? 'na' : ''}"></i>`;
-    const plan = new Set(L.filter(l => l.uke <= 24).map(l => l.uke + l.key)).size;
+    const plan = new Set(L.filter(l => l.uke <= 24 && l.key !== 'K').map(l => l.uke + l.key)).size;
     return `<div class="topp"><h1>${plan} av 72 økter gjort</h1><p>Hver kolonne er en uke. Fylte prikker er bekreftede økter.</p></div><div class="stabel"><div class="prikker" role="img" aria-label="${plan} av 72 økter er gjort">${pr}</div>
     <div class="tre"><div><span class="tall">${L.length}</span>økter</div><div><span class="tall">${komma(Math.round(min / 6) / 10)}</span>timer</div><div><span class="tall">${komma(Math.round(km * 10) / 10)}</span>km gått</div></div>
+    <p class="varsel"><b>Bekkenbunn:</b> ${Object.values(D.bb).reduce((a, n) => a + n, 0)} ganger på ${Object.keys(D.bb).length} dager</p>
     <section><h2>Alle økter</h2>${L.length ? L.map(l => `<button class="okt" data-do="logg:${esc(l.id)}">${Fig.svg(FIGUR[l.key] || 'gatur')}<span><b>${NAVN[l.key] || 'Økt'}${l.kort ? ', kort' : ''}</b><span class="dus">${fin(l.dato)}. ${Number(l.min) || 0} min${l.km ? ', ' + komma(Number(l.km)) + ' km' : ''}${l.m ? ', ' + Number(l.m) + ' m roing' : ''}</span></span><span></span></button>`).join('') : '<p class="dus">Her kommer øktene når du har bekreftet dem. Start den første fra Hjem.</p>'}</section></div>`;
   }
   function loggDetalj() {
@@ -127,7 +140,7 @@
     ${kn('endre:' + detalj.logg, 'Endre', 'lys')}${kn('slett:log:' + detalj.logg, 'Slett økta', 'lys')}</div>`;
   }
 
-  const MET = { vekt: ['Vekt', 'kg'], midje: ['Livvidde', 'cm'], bryst: ['Bryst', 'cm'], arm: ['Overarm', 'cm'], laar: ['Lår', 'cm'], legg: ['Legg', 'cm'], ro: ['Roing 10 min', 'm'] };
+  const MET = { vekt: ['Vekt', 'kg'], midje: ['Livvidde', 'cm'], bryst: ['Bryst', 'cm'], arm: ['Overarm', 'cm'], laar: ['Lår', 'cm'], legg: ['Legg', 'cm'], bekken: ['Bekkenbunn', 'av 10'], ro: ['Roing 10 min', 'm'] };
   const målinger = () => Object.entries(D.maal).map(([id, m]) => ({ id, ...m })).sort((a, b) => a.dato < b.dato ? -1 : 1);
   function maal() {
     const M = målinger(), f = M[0], s = M[M.length - 1], neste = s ? pluss(s.dato, 28) : null;
@@ -137,7 +150,7 @@
     <section class="stabel" style="margin:0"><div class="chips">${Object.entries(MET).map(([k, v]) => `<button data-do="met:${k}" aria-pressed="${k === metrikk}">${v[0]}</button>`).join('')}</div><svg id="graf" role="img" aria-label="Graf over ${MET[metrikk][0].toLowerCase()}"></svg>${metrikk === 'vekt' ? '<p class="dus">Stiplet linje er planen, fra 98,5 til 90 kg.</p>' : ''}</section>
     <section class="stabel" style="margin:0"><h2>${måling.id ? 'Endre måling' : 'Ny måling'}</h2><div class="felter"><label style="grid-column:1/-1">Dato<input type="date" id="m-dato" value="${måling.dato || idag()}"></label>
     ${Object.entries(MET).map(([k, v]) => `<label>${v[0]} (${v[1]})<input id="m-${k}" inputmode="decimal" autocomplete="off" value="${esc(måling[k] ?? '')}"></label>`).join('')}</div>
-    <details><summary>Hvor skal jeg måle?</summary><ul><li>Livvidde: rundt magen i navlehøyde, etter at du har pustet rolig ut.</li><li>Bryst: rundt brystet i høyde med brystvortene.</li><li>Overarm: på det tykkeste, med armen avslappet.</li><li>Lår: midt mellom hofte og kne.</li><li>Legg: på det tykkeste, mens du står.</li><li>Roing: så langt du kommer på 10 minutter på nivå 4. Ta det i rolig tempo den første gangen.</li></ul><p>Du trenger ikke fylle ut alt. Bruk samme side av kroppen hver gang.</p></details>
+    <details><summary>Hvor skal jeg måle?</summary><ul><li>Livvidde: rundt magen i navlehøyde, etter at du har pustet rolig ut.</li><li>Bryst: rundt brystet i høyde med brystvortene.</li><li>Overarm: på det tykkeste, med armen avslappet.</li><li>Lår: midt mellom hofte og kne.</li><li>Legg: på det tykkeste, mens du står.</li><li>Bekkenbunn: din egen vurdering fra 1 til 10 av hvor godt det fungerer. Bruk samme målestokk hver gang.</li><li>Roing: så langt du kommer på 10 minutter på nivå 4. Ta det i rolig tempo den første gangen.</li></ul><p>Du trenger ikke fylle ut alt. Bruk samme side av kroppen hver gang.</p></details>
     <p id="m-feil" role="alert" style="color:var(--korT)"></p>${kn('lagremaal', 'Lagre målingen')}${måling.id ? kn('avbrytmaal', 'Avbryt', 'lys') : ''}</section>
     ${M.length ? `<section><h2>Tidligere målinger</h2>${[...M].reverse().map(m => `<div class="linje"><div class="rad"><b class="voks">${fin(m.dato, { day: 'numeric', month: 'long', year: 'numeric' })}</b><button class="lenke" data-do="endremaal:${esc(m.id)}">Endre</button><button class="lenke" data-do="slett:maal:${esc(m.id)}">Slett</button></div><p>${Object.entries(MET).filter(([k]) => m[k]).map(([k, v]) => `${v[0]} ${komma(Number(m[k]))} ${v[1]}`).join(', ')}</p></div>`).join('')}</section>` : ''}</div>`;
   }
@@ -162,6 +175,7 @@
     <section>${FASER.map(([a, b, n, t]) => `<div class="linje"><h3>${n}${nå >= a && nå <= b ? ' (nå)' : ''}</h3><p class="dus">Uke ${a}–${b}, ${kortD(ukeMan(a))}–${kortD(pluss(ukeMan(b), 6))}</p><p>${t}</p></div>`).join('')}<p style="margin-top:12px">Uke 8, 12, 16 og 20 er lette uker. Appen gir deg da færre runder og lettere vekt.</p></section>
     <section><details><summary>Når øker jeg vekta?</summary><p>Når du klarer høyeste antall repetisjoner i alle runder to økter på rad, foreslår appen én plate mer. Du bestemmer selv.</p></details>
     <details><summary>Knærne</summary><ul><li>Litt ubehag, omtrent 3 av 10, er greit hvis det har gitt seg til neste dag.</li><li>Blir det verre, går du ned i vekt eller dybde. Øk dybden før vekta.</li><li>Sterke lår, hofter og legger støtter knærne. Bakside lår og balanse er ekstra viktig når leddene er litt løse.</li><li>Unngå vridning, hopp, dype knebøy og løping i nedoverbakke.</li><li>Kjennes kneet ustøtt, stopper du øvelsen.</li><li>Ta med planen til en fysioterapeut, så får du testet stabiliteten og tilpasset beinøvelsene.</li><li>La lege eller fysioterapeut se på kneet hvis det er hovent, låser seg, svikter eller gjør vondt om natta.</li></ul></details>
+    <details><summary>Bekkenbunn og blodsirkulasjon</summary><ul><li>Sterk bekkenbunn holder bedre på blodet i underlivet. Kondisjon gjør blodårene friskere, så mer blod kommer fram. Du trenger begge deler.</li><li>Knip to ganger om dagen: liggende i uke 1–3, sittende i uke 4–8 og stående fra uke 9.</li><li>Regn med omtrent tre måneder før du kan bedømme virkningen.</li><li>Kondisjonen trappes opp mot rundt 160 minutter i uka. Den fjerde økta kommer i uke 4.</li><li>Nikotin og mye alkohol virker mot deg. Mindre mage og nok søvn hjelper.</li><li>Får du vondt i bekkenet, eller blir det vanskelig å late vannet, stopper du knipeøvelsene og spør lege eller fysioterapeut.</li><li>Er plagene der i flere uker, bør fastlegen sjekke blodtrykk, blodsukker og kolesterol. Det kan være et tidlig tegn på trange blodårer.</li></ul></details>
     <details><summary>Større armer og legger</summary><ul><li>Biceps og triceps får egne runder i begge hjemmeøktene, og hjelper til i brystpress, nedtrekk og roing.</li><li>Leggene får 12–20 repetisjoner i begge hjemmeøktene. De tåler mye, men trenger tid.</li><li>De siste repetisjonene skal være tunge, men teknikken skal holde.</li><li>Styrken øker ofte på 2–4 uker. Synlig forskjell tar gjerne 8–12 uker.</li><li>Får du i deg nok protein og går rolig ned i vekt, er det lettere å bygge muskler samtidig.</li></ul></details>
     <details><summary>Mat som hjelper</summary><ul><li>Ta 30–40 g protein i hvert hovedmåltid: fisk, kylling, kjøtt, egg eller skyr.</li><li>Fyll halve middagstallerkenen med grønnsaker.</li><li>Kutt først i brus, juice, alkohol, snacks og kveldsmat du ikke trenger.</li><li>Går du ned mer enn 1 kg i uka over flere uker, spiser du litt mer. Ellers kan du miste muskler.</li></ul></details>
     <details><summary>Fra kveld til tidlig morgen</summary><ul><li>Tren på kvelden til og med uke 8. Vær helst ferdig 1–2 timer før leggetid.</li><li>Flytt én hjemmeøkt til morgenen fra uke 9.</li><li>Legg fram klærne kvelden før, og drikk et glass vann når du står opp.</li><li>Varm opp i 8–10 minutter om morgenen, og ta første runde lett.</li></ul></details>
@@ -188,13 +202,13 @@
   const delNå = (s, g) => { let a = 0; for (let i = 0; i < s.del.length; i++) { if (g < a + s.del[i].sek) return [i, a + s.del[i].sek - g]; a += s.del[i].sek; } return [s.del.length - 1, 0]; };
   function visØkt() {
     const s = økt.steg[økt.i], o = OV[s.ex], n = økt.steg.length, pw_ = pw(økt.w);
-    const topp = `<div class="okttopp"><div class="rad"><button class="lenke" data-do="avslutt">Avslutt</button><span class="voks dus" style="text-align:center">${NAVN[økt.k]}, steg ${økt.i + 1} av ${n}</span>${økt.i ? '<button class="lenke" data-do="bak">Forrige</button>' : '<span style="width:64px"></span>'}</div><div class="frem"><i style="width:${økt.i / n * 100}%"></i></div></div><div class="scene">${Fig.svg(s.ex, 0, 'lev')}</div>`;
+    const topp = `<div class="okttopp"><div class="rad"><button class="lenke" data-do="avslutt">Avslutt</button><span class="voks dus" style="text-align:center">${NAVN[økt.k]}, steg ${økt.i + 1} av ${n}</span>${økt.i ? '<button class="lenke" data-do="bak">Forrige</button>' : '<span style="width:64px"></span>'}</div><div class="frem"><i style="width:${økt.i / n * 100}%"></i></div></div><div class="scene" id="scene">${o.bb ? Fig.svg(s.ex, s.del[delNå(s, gått())[0]].hardt ? 1 : 0) : Fig.svg(s.ex, 0, 'lev')}</div>`;
     const hjelp = `<details><summary>Slik gjør du det</summary>${beskriv(s.ex)}</details>`;
     if (s.t === 'tid') {
       const [d, r] = delNå(s, gått());
       return topp + `<div class="stabel"><div style="text-align:center"><h2 id="delnavn">${s.del[d].n}</h2><div class="tall klokke" id="klokke">${mmss(r)}</div><p class="dus" id="deretter">${neste(s, d)}</p></div>${s.info ? `<p class="varsel">${s.info}</p>` : ''}${kneTips(s.ex)}
         ${s.spor ? `<label>${s.spor === 'm' ? 'Meter på skjermen (valgfritt)' : 'Kilometer (valgfritt)'}<input id="spor" inputmode="decimal" autocomplete="off" value="${esc(økt[s.spor] ?? '')}"></label>` : ''}${hjelp}</div>
-        <div class="bunn">${kn('klokke', økt.kl.fra ? 'Pause' : gått() ? 'Fortsett' : 'Start klokka', økt.kl.fra ? 'lys' : '')}${kn('ferdig', økt.i + 1 === n ? 'Ferdig, gå til bekreftelse' : 'Ferdig, neste øvelse', økt.kl.fra || gått() ? '' : 'lys')}</div>`;
+        <div class="bunn">${kn('klokke', økt.kl.fra ? 'Pause' : gått() ? 'Fortsett' : 'Start klokka', økt.kl.fra ? 'lys' : '')}${kn('ferdig', o.bb ? 'Ferdig, lagre' : økt.i + 1 === n ? 'Ferdig, gå til bekreftelse' : 'Ferdig, neste øvelse', økt.kl.fra || gått() ? '' : 'lys')}</div>`;
     }
     const f = forslag(s.ex, pw_), hviler = økt.pause > Date.now();
     const steg = (navn, verdi, id, enhet) => `<div class="steg"><button data-do="${id}:-1" aria-label="${navn}, én mindre">−</button><div><span class="tall" id="v-${id}">${verdi}</span><br>${enhet}</div><button data-do="${id}:1" aria-label="${navn}, én mer">+</button></div>`;
@@ -215,13 +229,18 @@
   }
   const lesSpor = () => { const e = $('spor'), s = økt.steg[økt.i]; if (e && s.spor) økt[s.spor] = tall(e.value); };
   function tilBekreft() {
+    if (økt.k === 'P') { // Lagres rett inn, uten bekreftelsesskjema.
+      const d = iso(new Date(økt.t0)); if (gått() >= 60) D.bb[d] = (D.bb[d] || 0) + 1;
+      const nok = gått() >= 60; skriv('data', D); økt = null; skriv('okt', null); tab = 'hjem'; vis(1); try { våken?.release(); } catch { }
+      return dialog(nok ? 'Lagret' : 'Ikke lagret', nok ? `Bekkenbunn er gjort ${D.bb[d]} ${D.bb[d] > 1 ? 'ganger' : 'gang'} i dag.` : 'Du må holde på i minst ett minutt for at det skal telle.', kn('lukk', 'Fint'));
+    }
     const min = Math.min(240, Math.max(1, Math.round((Date.now() - økt.t0) / 60000))), ov = {};
     for (const [x, v] of Object.entries(økt.ov)) { const r = v.r.filter(n => n != null); if (r.length) ov[x] = { r, ...(OV[x].pl ? { pl: v.pl.filter(n => n != null) } : {}) }; }
     skjema = { ny: 1, key: økt.k, uke: økt.w, kort: økt.kort, dato: iso(new Date(økt.t0)), min, m: økt.m, km: økt.km, ov, folt: 'Passe', notat: '' };
     økt = null; skriv('okt', null); skriv('skjema', skjema); vis(1);
   }
   function bekreft() {
-    const s = skjema, ro = s.key !== 'G';
+    const s = skjema, ro = s.key !== 'G' && !(s.key === 'K' && (s.km != null || (s.m == null && innst().bytte.K)));
     return `<div class="topp"><h1>${s.id ? 'Endre økta' : 'Bekreft økta'}</h1><p>${NAVN[s.key]}, uke ${s.uke}</p></div><div class="stabel">
     ${Object.keys(s.ov || {}).length ? `<section>${Object.entries(s.ov).map(([x, v]) => `<div class="linje rad"><span class="voks">${OV[x].n}</span><b>${v.pl?.length ? Math.max(...v.pl) + ' plater, ' : ''}${v.r.join(', ')}</b></div>`).join('')}</section>` : ''}
     <section class="stabel" style="margin:0"><h2>Hvordan føltes det?</h2><div class="valg">${['Lett', 'Passe', 'Tungt'].map(f => `<button data-do="folt:${f}" aria-pressed="${s.folt === f}">${f}</button>`).join('')}</div><h2>Hvordan var knærne?</h2><div class="valg">${['Bra', 'Litt vondt', 'Vondt'].map(f => `<button data-do="kne:${f}" aria-pressed="${s.kne === f}">${f}</button>`).join('')}</div>${s.kne === 'Vondt' ? '<p class="varsel">Neste økt får mildere beinøvelser. Er kneet hovent, varmt, låser seg eller svikter, bør du la en lege eller fysioterapeut se på det før du trener beina igjen.</p>' : s.kne === 'Litt vondt' ? '<p class="varsel">Greit hvis det har gitt seg til i morgen. Appen øker ikke vekta på beina neste gang.</p>' : ''}</section>
@@ -254,6 +273,7 @@
     nystart: (k, w) => start(k, +w), kort: (k, w) => start(k, +w, 1),
     fortsett: () => { lukk(); vekkLyd(); holdVåken(); økt = les('okt', null); vis(1); },
     manuell: (k, w) => { skjema = { ny: 1, key: k, uke: +w, dato: idag(), min: varighet(k, pw(+w)), m: null, km: null, ov: {}, folt: 'Passe', notat: '' }; detalj = null; vis(1); },
+    byttk: () => { const b = { ...innst().bytte }; if (b.K) delete b.K; else b.K = 'gatur'; lagre('innst', 'plan', { ...innst(), bytte: b }); vis(); },
     startnaa: () => dialog('Starte denne uka?', `Uke 1 blir da ${kortD(mandag(idag()))}–${kortD(pluss(mandag(idag()), 6))}. Du kan endre startdatoen under Plan.`, kn('startok', 'Ja, start nå') + kn('lukk', 'Nei, vent', 'lys')),
     startok: () => { lagre('innst', 'plan', { ...innst(), start: mandag(idag()) }); lukk(); vis(1); },
     lukk,
@@ -272,10 +292,10 @@
     senere: () => { lukk(); lesSpor(); if (økt.kl.fra) { økt.kl.gått = gått(); økt.kl.fra = null; } lagreØkt(); økt = null; vis(1); },
     forkast: () => { lukk(); økt = null; skriv('okt', null); vis(1); },
     kopier: async () => { const t = JSON.stringify(D); try { await navigator.clipboard.writeText(t); $('kopisvar').textContent = 'Kopiert. Lim det inn i en melding eller et notat til deg selv.'; } catch { $('innkopi').value = t; $('innkopi').select(); $('kopisvar').textContent = 'Merk teksten i feltet, og kopier den.'; } },
-    hentinn: () => { try { const n = JSON.parse($('innkopi').value); if (!n || typeof n.log !== 'object' || typeof n.maal !== 'object') throw 0; D = { log: {}, maal: {}, innst: {}, ...n }; skriv('data', D); vis(1); dialog('Kopien er hentet inn', 'Alle økter og målinger er på plass.', kn('lukk', 'Fint')); } catch { $('kopisvar').textContent = 'Det gikk ikke. Lim inn hele teksten du kopierte.'; } },
+    hentinn: () => { try { const n = JSON.parse($('innkopi').value); if (!n || typeof n.log !== 'object' || typeof n.maal !== 'object') throw 0; D = { log: {}, maal: {}, innst: {}, bb: {}, ...n }; skriv('data', D); vis(1); dialog('Kopien er hentet inn', 'Alle økter og målinger er på plass.', kn('lukk', 'Fint')); } catch { $('kopisvar').textContent = 'Det gikk ikke. Lim inn hele teksten du kopierte.'; } },
     kne: f => { lesSkjema(); skjema.kne = skjema.kne === f ? '' : f; vis(); },
     folt: f => { lesSkjema(); skjema.folt = f; vis(); },
-    bekreft: () => { lesSkjema(); const { ny, id, ...s } = skjema; if (s.dato > idag()) s.dato = idag(); lagre('log', id || 'o' + Date.now(), { ...s, ts: s.ts || Date.now() }); skjema = null; skriv('skjema', null); tab = id ? 'logg' : 'hjem'; if (!id) { const g = okter(pw(s.uke)).filter(k => gjort(s.uke, k)).length; dialog('Økta er lagret', g >= 3 ? 'Alle tre øktene denne uka er gjort. Bra jobba!' : `Du har gjort ${g} av 3 økter i uke ${s.uke}.`, kn('lukk', 'Fint')); } vis(1); try { våken?.release(); } catch { } },
+    bekreft: () => { lesSkjema(); const { ny, id, ...s } = skjema; if (s.dato > idag()) s.dato = idag(); lagre('log', id || 'o' + Date.now(), { ...s, ts: s.ts || Date.now() }); skjema = null; skriv('skjema', null); tab = id ? 'logg' : 'hjem'; if (!id) { const g = okter(pw(s.uke)).filter(k => gjort(s.uke, k)).length; dialog('Økta er lagret', s.key === 'K' ? `Du har ${kondUke(s.uke)} minutter kondisjon i uke ${s.uke}.` : g >= 3 ? 'Alle tre øktene denne uka er gjort. Bra jobba!' : `Du har gjort ${g} av 3 økter i uke ${s.uke}.`, kn('lukk', 'Fint')); } vis(1); try { våken?.release(); } catch { } },
     avbryt: () => { if (skjema.id) { skjema = null; return vis(1); } dialog('Forkaste økta?', 'Da blir den ikke lagret i loggen.', kn('forkastskjema', 'Forkast') + kn('lukk', 'Nei, gå tilbake', 'lys')); },
     forkastskjema: () => { lukk(); skjema = null; skriv('skjema', null); vis(1); },
     endre: id => { skjema = { ...D.log[id], id }; detalj = null; vis(1); },
@@ -299,8 +319,8 @@
     if (!økt.kl.fra) return; const g = gått(), kl = $('klokke'); if (!kl) return;
     if (s.t === 'sett') { kl.textContent = mmss(s.hi - g); if (g >= s.hi) { økt.kl.gått = s.hi; økt.kl.fra = null; pip(2); vis(); } return; }
     const [d, r] = delNå(s, g); kl.textContent = mmss(r);
-    if (d !== økt.kl.del) { økt.kl.del = d; $('delnavn').textContent = s.del[d].n; $('deretter').textContent = neste(s, d); pip(s.del[d].hardt ? 2 : 1); lagreØkt(); }
-    if (g >= økt.kl.sek) { økt.kl.gått = økt.kl.sek; økt.kl.fra = null; pip(2); lesSpor(); lagreØkt(); vis(); }
+    if (d !== økt.kl.del) { økt.kl.del = d; $('delnavn').textContent = s.del[d].n; $('deretter').textContent = neste(s, d); if (OV[s.ex].bb) $('scene').innerHTML = Fig.svg(s.ex, s.del[d].hardt ? 1 : 0); pip(s.del[d].hardt ? 2 : 1); lagreØkt(); }
+    if (g >= økt.kl.sek) { økt.kl.gått = økt.kl.sek; økt.kl.fra = null; pip(2); lesSpor(); lagreØkt(); if (økt.k === 'P') return videre(); vis(); }
   }, 250);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (økt) holdVåken(); else if (!skjema && tab === 'hjem' && !detalj) vis(); } });
   let bredde = innerWidth; addEventListener('resize', () => { if (innerWidth !== bredde) { bredde = innerWidth; tegnGraf(); } });
