@@ -1,8 +1,8 @@
 {
   "name": "Trening Ståle",
-  "short_name": "Trening",
+  "short_name": "Trening Ståle",
   "lang": "nb",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f4c5c",
@@ -33,6 +33,6 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./index.html",
+  "id": "/trening/staale/",
   "description": "Treningsplan, øvelser, logg og resultater."
 }

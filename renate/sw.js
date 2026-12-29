@@ -1,5 +1,5 @@
 // Gjør at appen virker uten nett. Henter alltid nyeste versjon når det er nett.
-const LAGER = 'trening-renate-11';
+const LAGER = 'trening-renate-12';
 const FILER = ['./', 'index.html', 'app.js', 'plan.js', 'figurer.js', 'installer.js', 'manifest.json', 'ikon-192.png', 'ikon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(FILER)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
