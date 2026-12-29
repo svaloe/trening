@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trening Ståle</title>
+<meta property="og:title" content="Trening Ståle">
+<meta property="og:description" content="Trykk for å installere treningsappen på telefonen.">
+<meta name="apple-mobile-web-app-title" content="Trening">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="icon" href="ikon-192.png">
+<meta name="claude:search" content="En personlig treningsapp på norsk for mobil, med en plan over 24 uker for multigym, romaskin og raske gåturer. Appen viser bevegelige tegninger av øvelsene, leder deg gjennom økta runde for runde med pauseklokke, og lagrer treningslogg og månedlige kroppsmålinger med graf. Petrolblå med korallrøde knapper. Treningsdagbok, workout tracker, gym log.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1c20);--ink:light-dark(#10292f,#eaf3f3);--dus:light-dark(#4f666b,#a3b9bc);--felt:light-dark(#e3f0ef,#17323a);--strek:light-dark(#c4d8d8,#2c4a52);--sjo:#0f4c5c;--sjo2:light-dark(#0f4c5c,#8fd0d6);--kor:#d93f22;--korT:light-dark(#c2351a,#ff9279);--scene:#d3e8e7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.tall{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:36px}h2{font-size:25px}h3{font-size:20px}p{margin:0}ul,ol{margin:0;padding-inline-start:22px}li{margin:5px 0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--korT);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:640px;margin:auto;padding:0 max(16px,env(safe-area-inset-left)) calc(100px + env(safe-area-inset-bottom))}
+.topp{background:var(--sjo);color:#fff;margin:0 calc(50% - 50vw);padding:calc(20px + env(safe-area-inset-top)) max(16px,calc(50vw - 304px)) 22px}
+.topp p{color:#cfe5e6}
+.stabel{display:grid;gap:14px;margin-top:22px}
+.kn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;padding:10px 18px;border-radius:14px;background:var(--kor);color:#fff;font-weight:600;font-size:19px}
+.kn.lys{background:var(--felt);color:var(--ink);font-size:17px;min-height:48px}.kn.liten{width:auto;min-height:44px;padding:6px 14px;font-size:16px}
+.lenke{min-height:44px;padding:8px 4px;color:var(--sjo2);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.dus{color:var(--dus);font-size:16px}
+.rad{display:flex;gap:10px;align-items:center}.rad>.voks{flex:1}
+.fig{display:block;width:100%;background:var(--scene)}
+.fig .l{stroke-linecap:round;fill:none}.hud{stroke:#dda27c}.fhud{fill:#dda27c}.har{fill:#4b3a30}.skjorte{stroke:#0f4c5c}.bukse{stroke:#26363b}.sko{stroke:#f7f7f4}.hi{stroke:#ee5a3a}
+.far.hud{stroke:#c1845f}.fhud.far{fill:#c1845f}.far.bukse{stroke:#1a272b}.far.sko{stroke:#cbd2d0}.far.hi{stroke:#c4472b}
+.stal{stroke:#5d6f75}.stal2{stroke:#93a4a8}.plate{fill:#33454b}.plate2{fill:#0f4c5c}.plate-l{stroke:#33454b}.pute{fill:#22333a}.matte{fill:#5aa3a5}.gulv{stroke:#9dbfbf}.vaier{stroke:#1b272b}.grep{stroke:#1b272b}.hjul{fill:#8b9da1;stroke:#33454b;stroke-width:3}.aksel{fill:#1b272b}.kasse{fill:#33454b}.skjerm{fill:#1b272b}.ass1{fill:#8fc1b1}.ass2{fill:#b4d8d3}
+.pil path{fill:none;stroke:#c2351a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--strek);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px max(4px,calc(50vw - 320px)) calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav button{min-height:54px;font-size:14px;font-weight:600;color:var(--dus);display:grid;justify-items:center;align-content:center;gap:2px;border-radius:12px}
+nav button[aria-current=page]{color:var(--korT);background:var(--felt)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.neste{border-radius:20px;overflow:hidden;background:var(--felt)}.neste>div{padding:16px}
+.okt{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;padding:8px 0;border-bottom:1px solid var(--strek);min-height:72px}
+.okt .fig{border-radius:10px}.okt b{display:block;font-size:18px;font-weight:600;line-height:1.25}
+.hake{width:34px;height:34px;border-radius:50%;border:2px solid var(--strek);display:grid;place-items:center}.hake.ja{background:var(--sjo);border-color:var(--sjo);color:#fff}.hake svg{width:20px;fill:none;stroke:currentColor;stroke-width:3}
+.varsel{background:var(--felt);border-radius:14px;padding:14px 16px}
+.prikker{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px}.prikker i{aspect-ratio:1;border-radius:50%;background:var(--strek)}.prikker i.ja{background:var(--kor)}.prikker i.na{box-shadow:0 0 0 2px var(--sjo2)}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tre .tall{font-size:32px;display:block}
+.okttopp{position:sticky;top:0;z-index:4;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 0 8px}
+.frem{height:7px;border-radius:9px;background:var(--felt);overflow:hidden}.frem i{display:block;height:100%;background:var(--kor)}
+.scene{margin:0 calc(50% - 50vw);background:var(--scene)}.scene .fig{max-width:560px;margin:auto;max-height:42vh}
+.steg{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;align-items:center;text-align:center;background:var(--felt);border-radius:16px;padding:8px}
+.steg button{height:60px;border-radius:12px;background:var(--bg);font-size:32px;font-weight:600;line-height:1}.steg .tall{font-size:38px}
+.to{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.to .steg{grid-template-columns:1fr 1fr;gap:6px}.to .steg>div{grid-column:1/-1;grid-row:1}
+.klokke{font-size:80px;font-variant-numeric:tabular-nums;text-align:center}
+.pause{background:var(--sjo);color:#fff;border-radius:16px;padding:14px 16px;display:grid;gap:10px}.pause .tall{font-size:44px;font-variant-numeric:tabular-nums}.pause .kn{background:#fff;color:#0f4c5c}
+.bunn{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
+main.iokt{padding-bottom:0}
+.valg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.valg button,.chips button{min-height:48px;border-radius:12px;background:var(--felt);font-weight:600;padding:6px 12px}.valg [aria-pressed=true],.chips [aria-pressed=true]{background:var(--sjo);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+label{display:grid;gap:4px;font-weight:600}input,textarea{width:100%;min-height:50px;border:2px solid var(--strek);border-radius:12px;background:var(--bg);padding:8px 12px;font-weight:400;font-size:18px}textarea{min-height:80px}
+.felter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+details{border-bottom:1px solid var(--strek);padding:6px 0}summary{min-height:44px;font-weight:600;font-size:19px;display:flex;align-items:center;cursor:pointer}summary::after{content:"+";margin-inline-start:auto;font-size:26px;color:var(--korT)}details[open] summary::after{content:"–"}details>*:not(summary){margin-bottom:12px}
+.linje{padding:12px 0;border-bottom:1px solid var(--strek)}
+#graf{width:100%;height:230px;display:block}
+.boks{position:fixed;inset:0;background:#0009;z-index:20;display:grid;place-items:center;padding:20px}.boks>div{background:var(--bg);border-radius:20px;padding:20px;display:grid;gap:12px;max-width:400px;width:100%}
+</style>
+</head>
+<body>
+<main id="app"><div class="topp"><h1>Trening Ståle</h1><p>Henter planen din …</p></div></main>
+<nav id="nav" aria-label="Hovedmeny"></nav>
+<div id="dialog"></div>
+<script src="installer.js"></script>
+<script src="figurer.js"></script>
+<script src="plan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
