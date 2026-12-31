@@ -19,6 +19,8 @@ const OV = {
   armloft: { n: 'Armløft på magen', sted: 'Matte', m: 'Øvre del av ryggen og baksiden av skuldrene', g: ['Ligg på magen med panna mot matta. Ha lett bøyde albuer og hendene litt foran hodet.', 'Trekk skulderbladene rolig sammen og ned.', 'Løft armer og hender noen centimeter fra gulvet.', 'Hold to sekunder, og senk sakte.'], f: ['Se ned i matta hele tiden, så nakken er lang.', 'Løftet er lite. Du skal kjenne det mellom skulderbladene, ikke i korsryggen.'] },
   vegg: { n: 'Armglid mot vegg', sted: 'Vegg', m: 'Skuldre og øvre del av ryggen', g: ['Stå med ryggen mot veggen og føttene et lite steg ut.', 'Legg armene mot veggen med bøyde albuer, som om du sier «hender opp».', 'La armene gli rolig oppover så langt det er behagelig.', 'Trekk albuene ned igjen, og klem skulderbladene lett sammen.'], f: ['Når ikke hendene helt inn til veggen, er det helt greit.', 'Hold magen lett stram, så du ikke svaier.'] },
   apner: { n: 'Rolig brysttøying', sted: 'Døråpning', m: 'Tøyer bryst og forsiden av skuldrene', tid: 1, g: ['Stå i en døråpning med underarmene mot karmen og albuene litt under skulderhøyde.', 'Ta et lite steg fram til det strekker lett over brystet.', 'Pust rolig, og senk skuldrene.'], f: ['Det skal strekke, ikke gjøre vondt.', 'Prikker det i fingrene, senker du albuene eller stopper.'] },
+  knipligg: { n: 'Bekkenbunn, liggende', sted: 'Seng eller matte', m: 'Musklene i bunnen av bekkenet', tid: 1, bb: 1, g: ['Ligg på ryggen med bøyde knær og føttene i underlaget.', 'Knip rundt endetarmen, skjeden og urinrøret, og løft innover og opp.', 'Hold mens klokka går. Pust rolig hele tiden.', 'Slipp helt av i pausen. Det er like viktig som selve knipet.'], f: ['Mage, lår og sete skal være avslappet.', 'Ikke øv mens du later vannet.', 'Gjør det vondt, eller klarer du ikke å slippe av, stopper du og spør lege eller fysioterapeut.'] },
+  knipsitt: { n: 'Bekkenbunn, sittende', sted: 'Stol', m: 'Musklene i bunnen av bekkenet', tid: 1, bb: 1, g: ['Sitt rett på en fast stol med føttene i gulvet.', 'Knip rundt endetarmen, skjeden og urinrøret, og løft innover og opp.', 'Hold mens klokka går. Pust rolig hele tiden.', 'Slipp helt av i pausen. Det er like viktig som selve knipet.'], f: ['Mage, lår og sete skal være avslappet.', 'Ikke øv mens du later vannet.', 'Gjør det vondt, eller klarer du ikke å slippe av, stopper du og spør lege eller fysioterapeut.'] },
   romaskin: { n: 'Romaskin', sted: 'Sur-Plus R200', m: 'Kondisjon og hele kroppen', kond: 1, g: ['Spenn fast føttene, og ta tak i håndtaket med strake armer.', 'Skyv fra med beina først.', 'Len deg litt bakover, og trekk håndtaket mot magen.', 'Tilbake: armene fram, så overkroppen, og til slutt bøyer du knærne.'], f: ['Sitt høyt med brystet fram, og la skuldrene være senket. Kraften kommer fra beina.', 'Bruk nivå 2–3 til oppvarming, 4 i jevnt tempo og 4–6 i intervaller.', '20–24 tak i minuttet i jevnt tempo, 24–28 i intervaller.'] },
   gatur: { n: 'Rask gåtur', sted: 'Ute', m: 'Kondisjon, lår og legger', kond: 1, g: ['Gå rolig de første og siste 5 minuttene.', 'Gå så fort at du puster tydelig mer enn vanlig.', 'Du skal fortsatt kunne snakke i korte setninger.', 'Se framover, senk skuldrene og la armene svinge fritt. Velg gjerne en rute med bakker.'], f: ['Bruk refleks og hodelykt når det er mørkt.', 'Bruk brodder når det er glatt.'] }
 };
@@ -27,7 +29,7 @@ const FASER = [[1, 2, 'Kom i gang', 'Én hjemmeøkt og én gåtur i uka. Øktene
 const LETT = [8, 12, 16, 20];
 const fase = w => w <= 2 ? 0 : w <= 8 ? 1 : w <= 16 ? 2 : 3;
 const GA = [20, 25, 30, 30, 35, 35, 40, 30, 40, 45, 45, 35, 50, 50, 55, 40, 55, 60, 60, 45, 60, 65, 70, 70];
-const NAVN = { H: 'Hjemmeøkt', G: 'Rask gåtur', A: 'Økt A', B: 'Økt B' };
+const NAVN = { H: 'Hjemmeøkt', G: 'Rask gåtur', A: 'Økt A', B: 'Økt B', P: 'Bekkenbunn' };
 const FIGUR = { H: 'stolkneboy', G: 'gatur', A: 'nedtrekk', B: 'utfall' };
 const okter = w => w <= 2 ? ['H', 'G'] : ['A', 'B', 'G'];
 const ANTALL = 70; // 2 uker × 2 økter + 22 uker × 3 økter
@@ -44,6 +46,7 @@ const VANER = [
   ['Gå eller ta trappa når du kan', 'Små turer gjennom dagen teller også.'],
   ['Planlegg tre middager for uka', 'Det gjør travle dager enklere.'],
   ['Hold fast ved den vanen som hjalp deg mest', 'Bla tilbake og velg den du likte best.']];
+const KNIPMAAL = [1, 2, 3, 3]; // Bekkenbunn: ganger per dag. Trappes opp til 3 serier med 8–12 knip à 6–8 sekunder.
 const vaneI = w => Math.floor((w - 1) / 2) % VANER.length;
 
 function dose(id, w) {
@@ -67,6 +70,12 @@ const gaTekst = w => { const f = fase(w), n = LETT.includes(w) ? 2 : 4; return f
 function lagSteg(key, w, kort, bytte = {}) {
   const b = id => bytte[id] || id, ut = [], f = fase(w);
   if (key === 'G') return [{ t: 'tid', ex: 'gatur', del: [{ n: 'Gåtur', sek: GA[w - 1] * 60, hardt: 1 }], spor: 'km', info: gaTekst(w) }];
+  if (key === 'P') {
+    const knip = [5, 6, 7, 8][f], n = [8, 8, 10, 12][f], del = [{ n: 'Finn stillingen, og pust rolig', sek: 15 }];
+    for (let i = 1; i <= n; i++) del.push({ n: `Knip ${i} av ${n}`, sek: knip, hardt: 1 }, { n: 'Slipp helt av', sek: 10 });
+    del.push({ n: 'Slipp av, og pust ned i magen', sek: 20 });
+    return [{ t: 'tid', ex: f < 2 ? 'knipligg' : 'knipsitt', del }];
+  }
   ut.push({ t: 'tid', ex: 'romaskin', opp: 1, del: [{ n: 'Rolig oppvarming, nivå 2', sek: 300 }] });
   const grupper = key === 'H' ? [['stolkneboy'], ['roing'], ['hoftehev'], ['vegg']]
     : key === 'A' ? [[f < 2 ? 'stolkneboy' : 'kneboy', 'bryst'], ['nedtrekk', 'hoftehev'], ['fuglehund', f < 2 ? 'kneplanke' : 'planke'], ['vegg']]
