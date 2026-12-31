@@ -16,8 +16,11 @@ const OV = {
   sidebein: { n: 'Beinløft på siden', sted: 'Matte', m: 'Hofter og sete', side: 1, g: ['Ligg på siden med hodet på armen og beina strake.', 'Legg den andre hånda i gulvet foran deg.', 'Løft det øverste beinet rolig.', 'Senk sakte uten å hvile helt nede.'], f: ['Hold hoftene rett over hverandre.', 'Løft bare så høyt at kroppen ligger i ro.'] },
   fuglehund: { n: 'Diagonalløft', sted: 'Matte', m: 'Mage, rygg og sete', side: 1, g: ['Stå på alle fire med hendene under skuldrene og knærne under hoftene.', 'Strekk høyre arm fram og venstre bein bak.', 'Hold ett sekund med rett rygg.', 'Gå rolig tilbake, og bytt side.'], f: ['Ikke svai i ryggen.', 'For vanskelig? Løft bare beinet.'] },
   kneplanke: { n: 'Planke på knærne', sted: 'Matte', m: 'Mage og kjerne', tid: 1, bytt: 'planke', g: ['Støtt deg på underarmene og knærne.', 'Hold kroppen rett fra hode til knær.', 'Stram magen og setet, og pust rolig.'], f: ['Ikke la hoftene synke ned.', 'Ta pause når du ikke klarer å holde ryggen rett.'] },
-  romaskin: { n: 'Romaskin', sted: 'Sur-Plus R200', m: 'Kondisjon og hele kroppen', kond: 1, g: ['Spenn fast føttene, og ta tak i håndtaket med strake armer.', 'Skyv fra med beina først.', 'Len deg litt bakover, og trekk håndtaket mot magen.', 'Tilbake: armene fram, så overkroppen, og til slutt bøyer du knærne.'], f: ['Hold ryggen rett. Kraften kommer fra beina.', 'Bruk nivå 2–3 til oppvarming, 4 i jevnt tempo og 4–6 i intervaller.', '20–24 tak i minuttet i jevnt tempo, 24–28 i intervaller.'] },
-  gatur: { n: 'Rask gåtur', sted: 'Ute', m: 'Kondisjon, lår og legger', kond: 1, g: ['Gå rolig de første og siste 5 minuttene.', 'Gå så fort at du puster tydelig mer enn vanlig.', 'Du skal fortsatt kunne snakke i korte setninger.', 'Bruk armene aktivt, og velg gjerne en rute med bakker.'], f: ['Bruk refleks og hodelykt når det er mørkt.', 'Bruk brodder når det er glatt.'] }
+  armloft: { n: 'Armløft på magen', sted: 'Matte', m: 'Øvre del av ryggen og baksiden av skuldrene', g: ['Ligg på magen med panna mot matta. Ha lett bøyde albuer og hendene litt foran hodet.', 'Trekk skulderbladene rolig sammen og ned.', 'Løft armer og hender noen centimeter fra gulvet.', 'Hold to sekunder, og senk sakte.'], f: ['Se ned i matta hele tiden, så nakken er lang.', 'Løftet er lite. Du skal kjenne det mellom skulderbladene, ikke i korsryggen.'] },
+  vegg: { n: 'Armglid mot vegg', sted: 'Vegg', m: 'Skuldre og øvre del av ryggen', g: ['Stå med ryggen mot veggen og føttene et lite steg ut.', 'Legg armene mot veggen med bøyde albuer, som om du sier «hender opp».', 'La armene gli rolig oppover så langt det er behagelig.', 'Trekk albuene ned igjen, og klem skulderbladene lett sammen.'], f: ['Når ikke hendene helt inn til veggen, er det helt greit.', 'Hold magen lett stram, så du ikke svaier.'] },
+  apner: { n: 'Rolig brysttøying', sted: 'Døråpning', m: 'Tøyer bryst og forsiden av skuldrene', tid: 1, g: ['Stå i en døråpning med underarmene mot karmen og albuene litt under skulderhøyde.', 'Ta et lite steg fram til det strekker lett over brystet.', 'Pust rolig, og senk skuldrene.'], f: ['Det skal strekke, ikke gjøre vondt.', 'Prikker det i fingrene, senker du albuene eller stopper.'] },
+  romaskin: { n: 'Romaskin', sted: 'Sur-Plus R200', m: 'Kondisjon og hele kroppen', kond: 1, g: ['Spenn fast føttene, og ta tak i håndtaket med strake armer.', 'Skyv fra med beina først.', 'Len deg litt bakover, og trekk håndtaket mot magen.', 'Tilbake: armene fram, så overkroppen, og til slutt bøyer du knærne.'], f: ['Sitt høyt med brystet fram, og la skuldrene være senket. Kraften kommer fra beina.', 'Bruk nivå 2–3 til oppvarming, 4 i jevnt tempo og 4–6 i intervaller.', '20–24 tak i minuttet i jevnt tempo, 24–28 i intervaller.'] },
+  gatur: { n: 'Rask gåtur', sted: 'Ute', m: 'Kondisjon, lår og legger', kond: 1, g: ['Gå rolig de første og siste 5 minuttene.', 'Gå så fort at du puster tydelig mer enn vanlig.', 'Du skal fortsatt kunne snakke i korte setninger.', 'Se framover, senk skuldrene og la armene svinge fritt. Velg gjerne en rute med bakker.'], f: ['Bruk refleks og hodelykt når det er mørkt.', 'Bruk brodder når det er glatt.'] }
 };
 const HOVED = ['bryst', 'roing', 'nedtrekk', 'kneboy'];
 const FASER = [[1, 2, 'Kom i gang', 'Én hjemmeøkt og én gåtur i uka. Øktene er korte, og de skal kjennes overkommelige.'], [3, 8, 'Finn rytmen', 'Tre økter i uka: to hjemme og én tur ute. Nå begynner du å merke forskjell.'], [9, 16, 'Sterkere', 'Litt mer vekt og flere runder. Beina, setet, magen og ryggen får mest.'], [17, 24, 'I flyt', 'Lengre turer og raskere intervaller. Nå er trening blitt en vane.']];
@@ -31,13 +34,13 @@ const ANTALL = 70; // 2 uker × 2 økter + 22 uker × 3 økter
 const VANER = [
   ['Ha en full vannflaske klar hver dag', 'Det gjør det lettere å la brusen stå til helga. Prøv gjerne vann med kullsyre, sitron eller bær.'],
   ['Velg to godteridager i uka', 'Da kan du kose deg helt uten dårlig samvittighet, og de andre dagene blir enklere.'],
+  ['Reis deg og strekk deg en gang i timen', 'Strekk armene over hodet, rull skuldrene bakover fem ganger og pust dypt. Det gir ny energi når du har sittet lenge.'],
   ['Ta med protein til frokost', 'Egg, skyr, cottage cheese eller makrell i tomat holder deg mett lenger.'],
   ['Fyll halve middagstallerkenen med grønnsaker', 'Du blir mett, og kan fortsatt spise den samme maten som de andre.'],
   ['Gå 15 minutter etter middag', 'Rolig tempo er fint. Ta gjerne med deg noen.'],
   ['Legg bort telefonen 30 minutter før leggetid', 'God søvn gir mer overskudd og mindre lyst på søtt.'],
   ['Ha frukt eller bær klart til kveldskosen', 'Det er lettere å velge når det allerede står framme.'],
   ['Spis noe hver tredje eller fjerde time', 'Da blir du ikke så sulten at godteskapet vinner.'],
-  ['Drikk et glass vann til hvert måltid', 'Sett fram glasset når du dekker på.'],
   ['Gå eller ta trappa når du kan', 'Små turer gjennom dagen teller også.'],
   ['Planlegg tre middager for uka', 'Det gjør travle dager enklere.'],
   ['Hold fast ved den vanen som hjalp deg mest', 'Bla tilbake og velg den du likte best.']];
@@ -45,6 +48,7 @@ const vaneI = w => Math.floor((w - 1) / 2) % VANER.length;
 
 function dose(id, w) {
   const f = fase(w), l = LETT.includes(w) ? 1 : 0;
+  if (id === 'apner') return { sett: f < 2 ? 1 : 2, lo: 20, hi: 30 };
   if (OV[id].tid) { const [lo, hi] = [[10, 15], [15, 20], [20, 30], [30, 40]][f]; return { sett: Math.max(1, [2, 2, 3, 3][f] - l), lo, hi }; }
   if (f === 0) return { sett: 2, lo: 8, hi: 10 };
   if (HOVED.includes(id)) return { sett: [0, 2, 3, 3][f] - l, lo: [0, 10, 10, 8][f], hi: 12 };
@@ -64,9 +68,9 @@ function lagSteg(key, w, kort, bytte = {}) {
   const b = id => bytte[id] || id, ut = [], f = fase(w);
   if (key === 'G') return [{ t: 'tid', ex: 'gatur', del: [{ n: 'Gåtur', sek: GA[w - 1] * 60, hardt: 1 }], spor: 'km', info: gaTekst(w) }];
   ut.push({ t: 'tid', ex: 'romaskin', opp: 1, del: [{ n: 'Rolig oppvarming, nivå 2', sek: 300 }] });
-  const grupper = key === 'H' ? [['stolkneboy'], ['nedtrekk'], ['hoftehev'], ['bryst']]
-    : key === 'A' ? [[f < 2 ? 'stolkneboy' : 'kneboy', 'bryst'], ['nedtrekk', 'hoftehev'], ['fuglehund', f < 2 ? 'kneplanke' : 'planke']]
-      : [[f < 2 ? 'stegopp' : 'utfall', 'roing'], ['sidebein', 'pecdec'], ['triceps', f < 2 ? 'kneplanke' : 'sideplanke']];
+  const grupper = key === 'H' ? [['stolkneboy'], ['roing'], ['hoftehev'], ['vegg']]
+    : key === 'A' ? [[f < 2 ? 'stolkneboy' : 'kneboy', 'bryst'], ['nedtrekk', 'hoftehev'], ['fuglehund', f < 2 ? 'kneplanke' : 'planke'], ['vegg']]
+      : [[f < 2 ? 'stegopp' : 'utfall', 'roing'], ['sidebein', 'armloft'], ['triceps', f < 2 ? 'kneplanke' : 'sideplanke'], ['apner']];
   for (const g of kort && key !== 'H' ? grupper.slice(0, 2) : grupper) {
     const d = g.map(b).map(ex => ({ ex, ...dose(ex, w) }));
     if (kort) d.forEach(x => x.sett = Math.min(2, x.sett));
